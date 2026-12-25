@@ -82,10 +82,7 @@ export function formatNumberIN(value: number, options: FormatNumberINOptions = {
  *
  * @param percentValue - Value already expressed as percentage points (e.g. `18` for `18%`, `85.5` for `85.5%`).
  */
-export function formatPercentIN(
-  percentValue: number,
-  options: FormatNumberINOptions = {},
-): string {
+export function formatPercentIN(percentValue: number, options: FormatNumberINOptions = {}): string {
   return `${formatNumberIN(percentValue, options)}%`;
 }
 

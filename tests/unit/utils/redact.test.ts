@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  redactApiKey,
-  redactHeaders,
-  redactObject,
-  redactString,
-} from '../../../src/utils/redact';
+import { redactApiKey, redactHeaders, redactObject, redactString } from '../../../src/utils/redact';
 
 describe('secret and PII redaction', () => {
   it('redacts API keys safely', () => {

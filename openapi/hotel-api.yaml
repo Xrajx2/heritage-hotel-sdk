@@ -617,7 +617,19 @@ components:
 
     Property:
       type: object
-      required: [id, name, city, state, heritageEra, starRating, gstin, checkInTime, checkOutTime, createdAt]
+      required:
+        [
+          id,
+          name,
+          city,
+          state,
+          heritageEra,
+          starRating,
+          gstin,
+          checkInTime,
+          checkOutTime,
+          createdAt,
+        ]
       properties:
         id:
           type: string
@@ -733,7 +745,8 @@ components:
 
     AvailabilityItem:
       type: object
-      required: [roomType, availableCount, nightlyRatePaise, totalBasePaise, gstPaise, totalPaise, nights]
+      required:
+        [roomType, availableCount, nightlyRatePaise, totalBasePaise, gstPaise, totalPaise, nights]
       properties:
         roomType:
           $ref: '#/components/schemas/RoomType'
@@ -779,7 +792,17 @@ components:
 
     RatePlan:
       type: object
-      required: [id, propertyId, roomTypeId, name, nightlyRatePaise, gstRatePercent, refundable, includesBreakfast]
+      required:
+        [
+          id,
+          propertyId,
+          roomTypeId,
+          name,
+          nightlyRatePaise,
+          gstRatePercent,
+          refundable,
+          includesBreakfast,
+        ]
       properties:
         id:
           type: string
@@ -841,7 +864,8 @@ components:
 
     RateQuote:
       type: object
-      required: [propertyId, roomTypeId, nights, nightlyRatePaise, subtotalPaise, gst, totalPaise, quotedAt]
+      required:
+        [propertyId, roomTypeId, nights, nightlyRatePaise, subtotalPaise, gst, totalPaise, quotedAt]
       properties:
         propertyId:
           type: string
@@ -869,7 +893,24 @@ components:
 
     Booking:
       type: object
-      required: [id, propertyId, roomTypeId, guestId, checkIn, checkOut, guests, status, nights, subtotalPaise, gst, totalPaise, currency, createdAt, updatedAt]
+      required:
+        [
+          id,
+          propertyId,
+          roomTypeId,
+          guestId,
+          checkIn,
+          checkOut,
+          guests,
+          status,
+          nights,
+          subtotalPaise,
+          gst,
+          totalPaise,
+          currency,
+          createdAt,
+          updatedAt,
+        ]
       properties:
         id:
           type: string
@@ -1024,7 +1065,19 @@ components:
 
     PaymentSummary:
       type: object
-      required: [currency, totalBookings, confirmedBookings, cancelledBookings, grossRevenuePaise, gstCollectedPaise, netRevenuePaise, averageBookingValuePaise, byProperty, generatedAt]
+      required:
+        [
+          currency,
+          totalBookings,
+          confirmedBookings,
+          cancelledBookings,
+          grossRevenuePaise,
+          gstCollectedPaise,
+          netRevenuePaise,
+          averageBookingValuePaise,
+          byProperty,
+          generatedAt,
+        ]
       properties:
         currency:
           type: string

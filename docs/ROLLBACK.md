@@ -6,11 +6,11 @@ Use this runbook whenever a newly published version introduces a regression, bro
 
 ## 1. Quick Decision Matrix
 
-| Severity | Example | Action |
-| --- | --- | --- |
+| Severity             | Example                                                              | Action                                                                |
+| -------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | **SEV-1 (Critical)** | Broken ESM/CJS import, leaked secret, data-corrupting money/date bug | Immediately move `latest` dist-tag back AND deprecate the bad version |
-| **SEV-2 (Major)** | Retry bug, broken resource method affecting some callers | Deprecate bad version, prepare hotfix patch within 4 hours |
-| **SEV-3 (Minor)** | Typo in JSDoc or non-critical edge case | Fix forward in next scheduled patch release |
+| **SEV-2 (Major)**    | Retry bug, broken resource method affecting some callers             | Deprecate bad version, prepare hotfix patch within 4 hours            |
+| **SEV-3 (Minor)**    | Typo in JSDoc or non-critical edge case                              | Fix forward in next scheduled patch release                           |
 
 ## 2. Step-by-Step Rollback Commands
 
@@ -80,6 +80,7 @@ git push origin main --tags
 
 ```markdown
 ### Post-Incident Report: @xrajx2/heritage-hotel-sdk v<BAD_VERSION>
+
 - **Date (IST)**: DD/MM/YYYY HH:mm IST
 - **Severity**: SEV-1 / SEV-2 / SEV-3
 - **Detected by**: Scheduled smoke test / Consumer issue / CI

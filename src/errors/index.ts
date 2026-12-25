@@ -26,7 +26,10 @@ export class HotelSdkError extends Error {
 
   constructor(options: HotelSdkErrorOptions) {
     const secrets = options.secrets ?? [];
-    super(redactString(options.message, secrets), options.cause ? { cause: options.cause } : undefined);
+    super(
+      redactString(options.message, secrets),
+      options.cause ? { cause: options.cause } : undefined,
+    );
     this.name = 'HotelSdkError';
     this.code = options.code;
     this.requestId = options.requestId ?? 'unknown';
@@ -150,9 +153,7 @@ export class TimeoutError extends NetworkError {
   /** Timeout threshold that was exceeded, in milliseconds. */
   public readonly timeoutMs: number;
 
-  constructor(
-    options: Omit<HotelSdkErrorOptions, 'code'> & { code?: string; timeoutMs: number },
-  ) {
+  constructor(options: Omit<HotelSdkErrorOptions, 'code'> & { code?: string; timeoutMs: number }) {
     super({
       ...options,
       code: options.code ?? 'TIMEOUT_ERROR',

@@ -150,14 +150,9 @@ export function createMockServer(options = {}) {
         return true;
       }
       if (kind === '500') {
-        sendError(
-          res,
-          500,
-          'INTERNAL_ERROR',
-          'Simulated upstream server failure.',
-          requestId,
-          { attempt: seen + 1 },
-        );
+        sendError(res, 500, 'INTERNAL_ERROR', 'Simulated upstream server failure.', requestId, {
+          attempt: seen + 1,
+        });
         return true;
       }
     }
@@ -255,7 +250,9 @@ export function createMockServer(options = {}) {
       // GET /properties/:propertyId/rooms/:roomId
       const roomMatch = route.match(/^\/properties\/([^/]+)\/rooms\/([^/]+)$/);
       if (roomMatch && method === 'GET') {
-        const room = state.rooms.find((r) => r.propertyId === roomMatch[1] && r.id === roomMatch[2]);
+        const room = state.rooms.find(
+          (r) => r.propertyId === roomMatch[1] && r.id === roomMatch[2],
+        );
         if (!room) {
           sendError(res, 404, 'NOT_FOUND', `Room ${roomMatch[2]} not found`, requestId);
           return;
@@ -302,9 +299,7 @@ export function createMockServer(options = {}) {
           .map((rt) => {
             const availableCount = state.rooms.filter(
               (r) =>
-                r.propertyId === propertyId &&
-                r.roomTypeId === rt.id &&
-                r.status === 'available',
+                r.propertyId === propertyId && r.roomTypeId === rt.id && r.status === 'available',
             ).length;
             const totalBasePaise = rt.baseRatePaise * nights;
             const gst = calcGst(totalBasePaise, rt.gstRatePercent);
@@ -700,8 +695,7 @@ export async function startMockServer(options = {}) {
   };
 }
 
-const isDirectRun =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isDirectRun) {
   startMockServer()

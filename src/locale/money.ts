@@ -88,7 +88,7 @@ export function groupIndianDigits(unsignedDigits: string): string {
  */
 export function formatINR(paise: Paise, options: FormatINROptions = {}): string {
   assertPaise(paise, options.locale);
-  const symbol = options.symbol ?? true ? '₹' : '';
+  const symbol = (options.symbol ?? true) ? '₹' : '';
   const showPaise = options.showPaise ?? true;
   const isNegative = paise < 0;
 
@@ -136,7 +136,7 @@ function formatScaledUnit(
  */
 export function formatINRCompact(paise: Paise, options: FormatINRCompactOptions = {}): string {
   assertPaise(paise, options.locale);
-  const symbol = options.symbol ?? true ? '₹' : '';
+  const symbol = (options.symbol ?? true) ? '₹' : '';
   const maxDigits = Math.max(0, Math.min(4, options.maximumFractionDigits ?? 2));
   const isNegative = paise < 0;
   const abs = Math.abs(paise);
@@ -222,7 +222,9 @@ export function parseINR(input: string, locale?: SupportedLocale): Paise {
   }
 
   // Check for lakh / crore / thousand suffix
-  const unitMatch = working.match(/^([0-9,]+(?:\.[0-9]+)?)\s*(crores?|cr|crore|lakhs?|lacs?|l|लाख|करोड़|લાખ|કરોડ)$/i);
+  const unitMatch = working.match(
+    /^([0-9,]+(?:\.[0-9]+)?)\s*(crores?|cr|crore|lakhs?|lacs?|l|लाख|करोड़|લાખ|કરોડ)$/i,
+  );
   if (unitMatch) {
     const rawNum = unitMatch[1]!.replaceAll(',', '');
     const unit = unitMatch[2]!.toLowerCase();
@@ -230,7 +232,8 @@ export function parseINR(input: string, locale?: SupportedLocale): Paise {
     if (!Number.isFinite(numeric)) {
       throw new SyntaxError(t('error.invalidInrString', { value: input }, locale));
     }
-    const isCrore = unit === 'cr' || unit === 'crore' || unit === 'crores' || unit === 'करोड़' || unit === 'કરોડ';
+    const isCrore =
+      unit === 'cr' || unit === 'crore' || unit === 'crores' || unit === 'करोड़' || unit === 'કરોડ';
     const multiplier = isCrore ? PAISE_PER_CRORE : PAISE_PER_LAKH;
     const absPaise = Math.round((numeric + Number.EPSILON) * multiplier);
     const signed = negative ? -absPaise : absPaise;
@@ -302,7 +305,11 @@ export function multiplyPaise(amount: Paise, factor: number): Paise {
  */
 export function calculateGST(subtotalPaise: Paise, gstRatePercent: number): GstAmountBreakdown {
   assertPaise(subtotalPaise);
-  if (typeof gstRatePercent !== 'number' || !Number.isFinite(gstRatePercent) || gstRatePercent < 0) {
+  if (
+    typeof gstRatePercent !== 'number' ||
+    !Number.isFinite(gstRatePercent) ||
+    gstRatePercent < 0
+  ) {
     throw new RangeError(t('error.invalidNumber', { value: String(gstRatePercent) }));
   }
   const totalGstPaise = multiplyPaise(subtotalPaise, gstRatePercent / 100);

@@ -161,7 +161,11 @@ describe('SDK integration tests against mock server', () => {
   it('maps 401 AuthError, 400 ValidationError, and 404 NotFoundError with requestId', async () => {
     const badClient = createClient({ apiKey: 'wrong-key-value' });
     await expect(badClient.properties.list()).rejects.toSatisfy((err: unknown) => {
-      return err instanceof AuthError && err.requestId.startsWith('req_') && !err.message.includes('wrong-key-value');
+      return (
+        err instanceof AuthError &&
+        err.requestId.startsWith('req_') &&
+        !err.message.includes('wrong-key-value')
+      );
     });
 
     const client = createClient();

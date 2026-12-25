@@ -38,8 +38,9 @@ jobs:
           npm init -y > /dev/null
           npm install --no-audit --no-fund "@xrajx2/heritage-hotel-sdk@${VERSION}"
           cp -r "${GITHUB_WORKSPACE}/mock" "$WORK_DIR/mock"
-          cp "${GITHUB_WORKSPACE}/scripts/smoke-test.mjs" "$WORK_DIR/smoke-test.mjs"
-          node "$WORK_DIR/smoke-test.mjs"
+          mkdir -p "$WORK_DIR/scripts"
+          cp "${GITHUB_WORKSPACE}/scripts/smoke-test.mjs" "$WORK_DIR/scripts/smoke-test.mjs"
+          node "$WORK_DIR/scripts/smoke-test.mjs"
 
       - name: Open or update GitHub Issue on smoke-test failure
         if: failure()

@@ -30,10 +30,10 @@ All HTTP transport goes through the standard Fetch API (`globalThis.fetch`) or a
 
 ## 3. Public API Surface
 
-| Entry Point | Exports |
-| --- | --- |
-| `@xrajx2/heritage-hotel-sdk` | `HotelClient`, all resource classes, typed error hierarchy, all domain/config types, pagination & redaction utilities, and India locale helpers |
-| `@xrajx2/heritage-hotel-sdk/locale` | Tree-shakeable India locale module (money in paise, IST dates, Indian digit grouping, `en`/`hi`/`gu` i18n) |
+| Entry Point                         | Exports                                                                                                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@xrajx2/heritage-hotel-sdk`        | `HotelClient`, all resource classes, typed error hierarchy, all domain/config types, pagination & redaction utilities, and India locale helpers |
+| `@xrajx2/heritage-hotel-sdk/locale` | Tree-shakeable India locale module (money in paise, IST dates, Indian digit grouping, `en`/`hi`/`gu` i18n)                                      |
 
 Resource methods return strongly typed promises. List endpoints expose both `list(params)` (single page) and `listAll(params)` (`AsyncIterable<T>` auto-paginator).
 

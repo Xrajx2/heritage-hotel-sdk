@@ -53,7 +53,10 @@ describe('HotelClient initialization and observability safety', () => {
           nationality: 'IN',
           createdAt: '2026-12-25T05:30:00.000Z',
         }),
-        { status: 201, headers: { 'content-type': 'application/json', 'x-request-id': 'req_hook' } },
+        {
+          status: 201,
+          headers: { 'content-type': 'application/json', 'x-request-id': 'req_hook' },
+        },
       );
     });
 

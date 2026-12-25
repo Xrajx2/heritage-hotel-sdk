@@ -4,10 +4,10 @@ This repository contains **zero real secrets**. All workflows and local scripts 
 
 ## Required GitHub Actions Secrets
 
-| Secret Name | Purpose | Required For | Scope |
-| --- | --- | --- | --- |
-| `NPM_TOKEN` | Authenticates `npm publish --provenance --access public` | `.github/workflows/release.yml` (tag `v*.*.*`) | Granular access token for `@xrajx2/heritage-hotel-sdk` (Read & Write) |
-| `GITHUB_TOKEN` | Built-in ephemeral token provided automatically by GitHub | CI (`gitleaks`), Release notes, Smoke-test issue creation, Pages deploy | Auto-scoped per workflow `permissions:` block |
+| Secret Name    | Purpose                                                   | Required For                                                            | Scope                                                                 |
+| -------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `NPM_TOKEN`    | Authenticates `npm publish --provenance --access public`  | `.github/workflows/release.yml` (tag `v*.*.*`)                          | Granular access token for `@xrajx2/heritage-hotel-sdk` (Read & Write) |
+| `GITHUB_TOKEN` | Built-in ephemeral token provided automatically by GitHub | CI (`gitleaks`), Release notes, Smoke-test issue creation, Pages deploy | Auto-scoped per workflow `permissions:` block                         |
 
 > **Security rule:** Never paste `NPM_TOKEN` or any API key into source files, `.env` committed to Git, PR descriptions, chat messages, or CI logs.
 
@@ -18,7 +18,7 @@ This repository contains **zero real secrets**. All workflows and local scripts 
 3. Configure the token:
    - **Token name**: `heritage-hotel-sdk-github-actions`
    - **Expiration**: 90 days (recommended)
-   - **Packages and scopes**: Select **Read and write** scoped to `@xrajx2/heritage-hotel-sdk` (or *All packages* for the first publish before the package exists on npm).
+   - **Packages and scopes**: Select **Read and write** scoped to `@xrajx2/heritage-hotel-sdk` (or _All packages_ for the first publish before the package exists on npm).
    - **Bypass 2FA for automation**: Enabled (required for non-interactive CI publishing).
 4. Copy the generated token immediately (it is shown only once).
 

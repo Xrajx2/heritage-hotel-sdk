@@ -6,11 +6,11 @@ Initial release: **`0.1.0`**. While on `0.x.y`, breaking changes bump the **mino
 
 ## Classification Matrix
 
-| Change Type | Bump | Examples in This SDK |
-| --- | --- | --- |
-| **Breaking Change** | `MAJOR` | Removing or renaming a resource/method (`client.bookings.cancel`), changing a parameter from optional to required, removing an exported TypeScript type, changing wire units (paise → rupees), changing `formatINR()` default output format, dropping support for Node 20, changing error class inheritance |
-| **Backwards-Compatible Feature** | `MINOR` | Adding a new API resource (e.g., `client.invoices`), adding an optional config field or method parameter, adding a new locale code (e.g., `mr`, `ta`), adding a new non-breaking helper to `@xrajx2/heritage-hotel-sdk/locale`, adding a new optional field to a response type |
-| **Backwards-Compatible Fix** | `PATCH` | Bug fixes in retry jitter or IST midnight handling, tightening redaction regexes, fixing JSDoc/TypeDoc comments, dependency/security updates that do not alter public types, internal refactors with identical behavior |
+| Change Type                      | Bump    | Examples in This SDK                                                                                                                                                                                                                                                                                        |
+| -------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Breaking Change**              | `MAJOR` | Removing or renaming a resource/method (`client.bookings.cancel`), changing a parameter from optional to required, removing an exported TypeScript type, changing wire units (paise → rupees), changing `formatINR()` default output format, dropping support for Node 20, changing error class inheritance |
+| **Backwards-Compatible Feature** | `MINOR` | Adding a new API resource (e.g., `client.invoices`), adding an optional config field or method parameter, adding a new locale code (e.g., `mr`, `ta`), adding a new non-breaking helper to `@xrajx2/heritage-hotel-sdk/locale`, adding a new optional field to a response type                              |
+| **Backwards-Compatible Fix**     | `PATCH` | Bug fixes in retry jitter or IST midnight handling, tightening redaction regexes, fixing JSDoc/TypeDoc comments, dependency/security updates that do not alter public types, internal refactors with identical behavior                                                                                     |
 
 ## Deprecation Policy
 

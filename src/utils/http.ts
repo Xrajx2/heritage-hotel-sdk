@@ -338,11 +338,7 @@ export class HttpClient {
           }),
         );
 
-        if (
-          attempt + 1 < maxAttempts &&
-          retryAllowed &&
-          isRetryableStatus(response.status)
-        ) {
+        if (attempt + 1 < maxAttempts && retryAllowed && isRetryableStatus(response.status)) {
           const retryAfterMs =
             sdkError instanceof RateLimitError ? sdkError.retryAfterMs : undefined;
           const delayMs = computeBackoffDelayMs(attempt, this.retryConfig, retryAfterMs);

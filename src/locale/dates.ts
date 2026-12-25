@@ -62,16 +62,22 @@ export function isValidCalendarDate(year: number, month: number, day: number): b
 function toDate(input: Date | string, locale?: SupportedLocale): Date {
   if (input instanceof Date) {
     if (Number.isNaN(input.getTime())) {
-      throw new RangeError(t('error.invalidDate', { value: 'Invalid Date', expected: 'ISO 8601 UTC' }, locale));
+      throw new RangeError(
+        t('error.invalidDate', { value: 'Invalid Date', expected: 'ISO 8601 UTC' }, locale),
+      );
     }
     return input;
   }
   if (typeof input !== 'string' || !input.trim()) {
-    throw new SyntaxError(t('error.invalidDate', { value: String(input), expected: 'ISO 8601 UTC' }, locale));
+    throw new SyntaxError(
+      t('error.invalidDate', { value: String(input), expected: 'ISO 8601 UTC' }, locale),
+    );
   }
   const parsed = new Date(input);
   if (Number.isNaN(parsed.getTime())) {
-    throw new SyntaxError(t('error.invalidDate', { value: input, expected: 'ISO 8601 UTC' }, locale));
+    throw new SyntaxError(
+      t('error.invalidDate', { value: input, expected: 'ISO 8601 UTC' }, locale),
+    );
   }
   return parsed;
 }
@@ -137,13 +143,17 @@ export function formatDateTimeIST(input: Date | string, locale?: SupportedLocale
 export function formatDateOnly(dateOnly: string, locale?: SupportedLocale): string {
   const match = dateOnly.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) {
-    throw new SyntaxError(t('error.invalidDate', { value: dateOnly, expected: 'YYYY-MM-DD' }, locale));
+    throw new SyntaxError(
+      t('error.invalidDate', { value: dateOnly, expected: 'YYYY-MM-DD' }, locale),
+    );
   }
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
   if (!isValidCalendarDate(year, month, day)) {
-    throw new RangeError(t('error.invalidDate', { value: dateOnly, expected: 'YYYY-MM-DD' }, locale));
+    throw new RangeError(
+      t('error.invalidDate', { value: dateOnly, expected: 'YYYY-MM-DD' }, locale),
+    );
   }
   return `${pad2(day)}/${pad2(month)}/${year}`;
 }
@@ -154,7 +164,9 @@ export function formatDateOnly(dateOnly: string, locale?: SupportedLocale): stri
  */
 export function parseDateIST(input: string, locale?: SupportedLocale): Date {
   if (typeof input !== 'string') {
-    throw new SyntaxError(t('error.invalidDate', { value: String(input), expected: 'DD/MM/YYYY' }, locale));
+    throw new SyntaxError(
+      t('error.invalidDate', { value: String(input), expected: 'DD/MM/YYYY' }, locale),
+    );
   }
   const trimmed = input.trim();
   const match = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
@@ -169,7 +181,13 @@ export function parseDateIST(input: string, locale?: SupportedLocale): Date {
   const hour = match[4] !== undefined ? Number(match[4]) : 0;
   const minute = match[5] !== undefined ? Number(match[5]) : 0;
 
-  if (!isValidCalendarDate(year, month, day) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+  if (
+    !isValidCalendarDate(year, month, day) ||
+    hour < 0 ||
+    hour > 23 ||
+    minute < 0 ||
+    minute > 59
+  ) {
     throw new RangeError(
       t('error.invalidDate', { value: input, expected: 'valid DD/MM/YYYY [HH:mm]' }, locale),
     );
@@ -196,7 +214,11 @@ export function istDateToUTC(input: string, locale?: SupportedLocale): string {
 export function normalizeDateOnly(input: string, locale?: SupportedLocale): string {
   if (typeof input !== 'string') {
     throw new SyntaxError(
-      t('error.invalidDate', { value: String(input), expected: 'YYYY-MM-DD or DD/MM/YYYY' }, locale),
+      t(
+        'error.invalidDate',
+        { value: String(input), expected: 'YYYY-MM-DD or DD/MM/YYYY' },
+        locale,
+      ),
     );
   }
   const trimmed = input.trim();
@@ -207,7 +229,9 @@ export function normalizeDateOnly(input: string, locale?: SupportedLocale): stri
     const month = Number(isoMatch[2]);
     const day = Number(isoMatch[3]);
     if (!isValidCalendarDate(year, month, day)) {
-      throw new RangeError(t('error.invalidDate', { value: input, expected: 'YYYY-MM-DD' }, locale));
+      throw new RangeError(
+        t('error.invalidDate', { value: input, expected: 'YYYY-MM-DD' }, locale),
+      );
     }
     return trimmed;
   }
@@ -218,7 +242,9 @@ export function normalizeDateOnly(input: string, locale?: SupportedLocale): stri
     const month = Number(istMatch[2]);
     const year = Number(istMatch[3]);
     if (!isValidCalendarDate(year, month, day)) {
-      throw new RangeError(t('error.invalidDate', { value: input, expected: 'DD/MM/YYYY' }, locale));
+      throw new RangeError(
+        t('error.invalidDate', { value: input, expected: 'DD/MM/YYYY' }, locale),
+      );
     }
     return `${year}-${pad2(month)}-${pad2(day)}`;
   }
