@@ -1,0 +1,1069 @@
+openapi: 3.1.0
+info:
+  title: Heritage Hotel Group India API
+  version: 0.1.0
+  description: |
+    REST API for managing Indian heritage hotel properties, rooms, room types,
+    real-time availability searches, rate plans with GST breakdowns, bookings,
+    guest profiles, and payment summaries.
+
+    ## Wire Conventions
+    - **Money**: All monetary values are integer **paise** (1 INR = 100 paise). Never floats.
+    - **Timestamps**: All date-time fields are **ISO 8601 UTC** strings (e.g., `2026-12-25T10:30:00.000Z`).
+    - **Check-in / Check-out Dates**: Date-only calendar strings in `YYYY-MM-DD` format (local property date, IST).
+    - **Authentication**: API key supplied in the `X-API-Key` header.
+    - **Idempotency**: Mutating booking requests accept an `Idempotency-Key` header to guarantee at-most-once execution.
+  contact:
+    name: Heritage Hotel Group Developer Experience
+    url: https://github.com/Xrajx2/heritage-hotel-sdk
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:4010/v1
+    description: Local mock server
+  - url: https://api.heritagehotels.example/v1
+    description: Production API (placeholder)
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: Properties
+    description: Heritage hotel properties across India
+  - name: Rooms
+    description: Rooms and room categories per property
+  - name: Availability
+    description: Date-range availability search
+  - name: Rates
+    description: Rate plans and GST-inclusive price quotes
+  - name: Bookings
+    description: Reservation lifecycle (create, get, modify, cancel)
+  - name: Guests
+    description: Guest directory and profile creation
+  - name: Payments
+    description: Payment and GST revenue summaries
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, timestamp]
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: 0.1.0
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: '2026-12-25T05:30:00.000Z'
+
+  /properties:
+    get:
+      tags: [Properties]
+      summary: List heritage properties
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: city
+          in: query
+          schema:
+            type: string
+          example: Udaipur
+        - name: state
+          in: query
+          schema:
+            type: string
+          example: Rajasthan
+      responses:
+        '200':
+          description: Paginated list of properties
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /properties/{propertyId}:
+    get:
+      tags: [Properties]
+      summary: Get property by ID
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdParam'
+      responses:
+        '200':
+          description: Property details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Property'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /properties/{propertyId}/rooms:
+    get:
+      tags: [Rooms]
+      summary: List rooms for a property
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: roomTypeId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated list of rooms
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomPage'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /properties/{propertyId}/rooms/{roomId}:
+    get:
+      tags: [Rooms]
+      summary: Get a specific room
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdParam'
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: rm_udr_101
+      responses:
+        '200':
+          description: Room details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /properties/{propertyId}/room-types:
+    get:
+      tags: [Rooms]
+      summary: List room types for a property
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdParam'
+      responses:
+        '200':
+          description: Room types catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RoomType'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /availability/search:
+    get:
+      tags: [Availability]
+      summary: Search available rooms across dates
+      parameters:
+        - name: propertyId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: prop_udaipur_palace
+        - name: checkIn
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-12-30'
+        - name: checkOut
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2027-01-02'
+        - name: guests
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+          example: 2
+      responses:
+        '200':
+          description: Availability results with nightly rates in paise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /properties/{propertyId}/rates:
+    get:
+      tags: [Rates]
+      summary: List rate plans for a property
+      parameters:
+        - $ref: '#/components/parameters/PropertyIdParam'
+        - name: roomTypeId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rate plans in paise
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RatePlan'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /rates/quote:
+    post:
+      tags: [Rates]
+      summary: Calculate a GST-inclusive stay quote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RateQuoteRequest'
+      responses:
+        '200':
+          description: Calculated rate quote in integer paise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateQuote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /bookings:
+    get:
+      tags: [Bookings]
+      summary: List bookings
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: propertyId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/BookingStatus'
+      responses:
+        '200':
+          description: Paginated list of bookings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPage'
+    post:
+      tags: [Bookings]
+      summary: Create a booking
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Unique key to safely retry booking creation without duplicate charges.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+      responses:
+        '201':
+          description: Booking created (or replayed for matching Idempotency-Key)
+          headers:
+            Idempotency-Replayed:
+              schema:
+                type: string
+              description: '`true` when returning a previously created booking for the same key.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /bookings/{bookingId}:
+    get:
+      tags: [Bookings]
+      summary: Get booking by ID
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      responses:
+        '200':
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Bookings]
+      summary: Modify a booking
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModifyBookingRequest'
+      responses:
+        '200':
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /bookings/{bookingId}/cancel:
+    post:
+      tags: [Bookings]
+      summary: Cancel a booking
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  example: Change in travel itinerary
+      responses:
+        '200':
+          description: Cancelled booking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /guests:
+    get:
+      tags: [Guests]
+      summary: List guests
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: query
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated guest directory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestPage'
+    post:
+      tags: [Guests]
+      summary: Create a guest profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGuestRequest'
+      responses:
+        '201':
+          description: Created guest
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /guests/{guestId}:
+    get:
+      tags: [Guests]
+      summary: Get guest by ID
+      parameters:
+        - name: guestId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: gst_1001
+      responses:
+        '200':
+          description: Guest details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Guest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /payments/summary:
+    get:
+      tags: [Payments]
+      summary: Get payment and GST revenue summary
+      parameters:
+        - name: propertyId
+          in: query
+          schema:
+            type: string
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Aggregated revenue summary in integer paise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSizeParam:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+    PropertyIdParam:
+      name: propertyId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: prop_udaipur_palace
+    BookingIdParam:
+      name: bookingId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: bkg_2026_0001
+
+  responses:
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: Missing or invalid API key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    RateLimited:
+      description: Too many requests
+      headers:
+        Retry-After:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId, timestamp]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: checkOut must be after checkIn
+            requestId:
+              type: string
+              example: req_019b53f2a1
+            timestamp:
+              type: string
+              format: date-time
+              example: '2026-12-25T05:30:00.000Z'
+            details:
+              type: object
+              additionalProperties: true
+
+    PaginationMeta:
+      type: object
+      required: [page, pageSize, totalItems, totalPages, hasNextPage]
+      properties:
+        page:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 2
+        totalItems:
+          type: integer
+          example: 5
+        totalPages:
+          type: integer
+          example: 3
+        hasNextPage:
+          type: boolean
+          example: true
+
+    Property:
+      type: object
+      required: [id, name, city, state, heritageEra, starRating, gstin, checkInTime, checkOutTime, createdAt]
+      properties:
+        id:
+          type: string
+          example: prop_udaipur_palace
+        name:
+          type: string
+          example: Lake Pichola Royal Palace
+        city:
+          type: string
+          example: Udaipur
+        state:
+          type: string
+          example: Rajasthan
+        heritageEra:
+          type: string
+          example: 18th Century Mewar
+        starRating:
+          type: number
+          example: 5
+        gstin:
+          type: string
+          example: 08AAACH1234F1Z5
+        checkInTime:
+          type: string
+          example: '14:00'
+        checkOutTime:
+          type: string
+          example: '11:00'
+        amenities:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+          example: '2024-01-15T06:00:00.000Z'
+
+    PropertyPage:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Property'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    RoomType:
+      type: object
+      required: [id, propertyId, name, maxOccupancy, areaSqFt, baseRatePaise, gstRatePercent]
+      properties:
+        id:
+          type: string
+          example: rt_maharaja_suite
+        propertyId:
+          type: string
+          example: prop_udaipur_palace
+        name:
+          type: string
+          example: Maharaja Lakeview Suite
+        maxOccupancy:
+          type: integer
+          example: 3
+        areaSqFt:
+          type: integer
+          example: 1150
+        baseRatePaise:
+          type: integer
+          format: int64
+          example: 4200000
+          description: Base nightly rate in paise (₹42,000.00 = 4200000).
+        gstRatePercent:
+          type: number
+          example: 18
+
+    Room:
+      type: object
+      required: [id, propertyId, roomTypeId, roomNumber, floor, status]
+      properties:
+        id:
+          type: string
+          example: rm_udr_101
+        propertyId:
+          type: string
+          example: prop_udaipur_palace
+        roomTypeId:
+          type: string
+          example: rt_maharaja_suite
+        roomNumber:
+          type: string
+          example: '101'
+        floor:
+          type: integer
+          example: 1
+        wing:
+          type: string
+          example: Lake Wing
+        status:
+          type: string
+          enum: [available, occupied, maintenance]
+
+    RoomPage:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Room'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    AvailabilityItem:
+      type: object
+      required: [roomType, availableCount, nightlyRatePaise, totalBasePaise, gstPaise, totalPaise, nights]
+      properties:
+        roomType:
+          $ref: '#/components/schemas/RoomType'
+        availableCount:
+          type: integer
+          example: 2
+        nightlyRatePaise:
+          type: integer
+          example: 4200000
+        nights:
+          type: integer
+          example: 3
+        totalBasePaise:
+          type: integer
+          example: 12600000
+        gstPaise:
+          type: integer
+          example: 2268000
+        totalPaise:
+          type: integer
+          example: 14868000
+
+    AvailabilityResponse:
+      type: object
+      required: [propertyId, checkIn, checkOut, guests, nights, results]
+      properties:
+        propertyId:
+          type: string
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+        nights:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityItem'
+
+    RatePlan:
+      type: object
+      required: [id, propertyId, roomTypeId, name, nightlyRatePaise, gstRatePercent, refundable, includesBreakfast]
+      properties:
+        id:
+          type: string
+          example: rp_royal_bb
+        propertyId:
+          type: string
+        roomTypeId:
+          type: string
+        name:
+          type: string
+          example: Royal Bed & Breakfast
+        nightlyRatePaise:
+          type: integer
+          example: 4500000
+        gstRatePercent:
+          type: number
+          example: 18
+        refundable:
+          type: boolean
+        includesBreakfast:
+          type: boolean
+
+    RateQuoteRequest:
+      type: object
+      required: [propertyId, roomTypeId, checkIn, checkOut, guests]
+      properties:
+        propertyId:
+          type: string
+        roomTypeId:
+          type: string
+        ratePlanId:
+          type: string
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          minimum: 1
+
+    GstBreakdown:
+      type: object
+      required: [gstRatePercent, cgstPaise, sgstPaise, totalGstPaise]
+      properties:
+        gstRatePercent:
+          type: number
+          example: 18
+        cgstPaise:
+          type: integer
+          example: 1134000
+        sgstPaise:
+          type: integer
+          example: 1134000
+        totalGstPaise:
+          type: integer
+          example: 2268000
+
+    RateQuote:
+      type: object
+      required: [propertyId, roomTypeId, nights, nightlyRatePaise, subtotalPaise, gst, totalPaise, quotedAt]
+      properties:
+        propertyId:
+          type: string
+        roomTypeId:
+          type: string
+        ratePlanId:
+          type: string
+        nights:
+          type: integer
+        nightlyRatePaise:
+          type: integer
+        subtotalPaise:
+          type: integer
+        gst:
+          $ref: '#/components/schemas/GstBreakdown'
+        totalPaise:
+          type: integer
+        quotedAt:
+          type: string
+          format: date-time
+
+    BookingStatus:
+      type: string
+      enum: [confirmed, modified, cancelled, checked_in, checked_out]
+
+    Booking:
+      type: object
+      required: [id, propertyId, roomTypeId, guestId, checkIn, checkOut, guests, status, nights, subtotalPaise, gst, totalPaise, currency, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          example: bkg_2026_0001
+        propertyId:
+          type: string
+        roomTypeId:
+          type: string
+        roomId:
+          type: string
+        guestId:
+          type: string
+        checkIn:
+          type: string
+          format: date
+          example: '2026-12-30'
+        checkOut:
+          type: string
+          format: date
+          example: '2027-01-02'
+        guests:
+          type: integer
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        nights:
+          type: integer
+        subtotalPaise:
+          type: integer
+        gst:
+          $ref: '#/components/schemas/GstBreakdown'
+        totalPaise:
+          type: integer
+        currency:
+          type: string
+          enum: [INR]
+          example: INR
+        specialRequests:
+          type: string
+        cancellationReason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateBookingRequest:
+      type: object
+      required: [propertyId, roomTypeId, guestId, checkIn, checkOut, guests]
+      properties:
+        propertyId:
+          type: string
+        roomTypeId:
+          type: string
+        guestId:
+          type: string
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          minimum: 1
+        ratePlanId:
+          type: string
+        specialRequests:
+          type: string
+
+    ModifyBookingRequest:
+      type: object
+      properties:
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+          minimum: 1
+        specialRequests:
+          type: string
+
+    BookingPage:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    Guest:
+      type: object
+      required: [id, fullName, email, phone, nationality, createdAt]
+      properties:
+        id:
+          type: string
+          example: gst_1001
+        fullName:
+          type: string
+          example: Aarav Deshmukh
+        email:
+          type: string
+          format: email
+          example: aarav.deshmukh@example.in
+        phone:
+          type: string
+          example: '+91-9820012345'
+        nationality:
+          type: string
+          example: IN
+        city:
+          type: string
+          example: Mumbai
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateGuestRequest:
+      type: object
+      required: [fullName, email, phone]
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        nationality:
+          type: string
+          default: IN
+        city:
+          type: string
+
+    GuestPage:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Guest'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PaymentSummary:
+      type: object
+      required: [currency, totalBookings, confirmedBookings, cancelledBookings, grossRevenuePaise, gstCollectedPaise, netRevenuePaise, averageBookingValuePaise, byProperty, generatedAt]
+      properties:
+        currency:
+          type: string
+          enum: [INR]
+          example: INR
+        totalBookings:
+          type: integer
+        confirmedBookings:
+          type: integer
+        cancelledBookings:
+          type: integer
+        grossRevenuePaise:
+          type: integer
+          example: 123456750
+        gstCollectedPaise:
+          type: integer
+          example: 18832386
+        netRevenuePaise:
+          type: integer
+          example: 104624364
+        averageBookingValuePaise:
+          type: integer
+          example: 14868000
+        byProperty:
+          type: array
+          items:
+            type: object
+            required: [propertyId, propertyName, bookingCount, grossRevenuePaise, gstCollectedPaise]
+            properties:
+              propertyId:
+                type: string
+              propertyName:
+                type: string
+              bookingCount:
+                type: integer
+              grossRevenuePaise:
+                type: integer
+              gstCollectedPaise:
+                type: integer
+        generatedAt:
+          type: string
+          format: date-time
