@@ -62,3 +62,11 @@ npm run demo
 - [docs/ROLLBACK.md](./ROLLBACK.md) — Incident & npm dist-tag rollback runbook
 - [docs/RETROSPECTIVE.md](./RETROSPECTIVE.md) — Stage 4 capstone retrospective
 - [CHANGELOG.md](../CHANGELOG.md) — Release history
+
+## Demo Video
+
+Demo video: <PASTE LINK HERE>
+
+## What did you do?
+
+I built and published `@xrajx2/heritage-hotel-sdk@0.1.0` (MIT, zero runtime dependencies), a TypeScript SDK for a heritage hotel group API in India. It provides typed resources for properties, rooms, availability, rates, bookings, guests, and payments, with typed errors, exponential-backoff retries, idempotent bookings, and API key redaction. India-locale support (`@xrajx2/heritage-hotel-sdk/locale`) covers integer paise math with CGST/SGST splits, ₹ lakh/crore grouping, IST `DD/MM/YYYY` dates, and English/Hindi/Gujarati messages. The latest CI run passes 44 tests across 11 files on Node 20 and 22 (95.09% statements, 89.56% branches, 99.05% functions, 95.09% lines) plus lint, format, typecheck, build, tarball check, release-notes guard, and `gitleaks`. It publishes with npm provenance, deploys GitHub Pages docs, runs a daily published-package smoke test, and includes monitoring and rollback guides. Repo: https://github.com/Xrajx2/heritage-hotel-sdk | Docs: https://xrajx2.github.io/heritage-hotel-sdk/ | npm: https://www.npmjs.com/package/@xrajx2/heritage-hotel-sdk
