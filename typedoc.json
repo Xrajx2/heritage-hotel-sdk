@@ -1,0 +1,24 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/index.ts", "src/locale/index.ts"],
+  "out": "docs-site",
+  "name": "@xrajx2/heritage-hotel-sdk",
+  "includeVersion": true,
+  "readme": "README.md",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "sort": ["source-order"],
+  "navigationLinks": {
+    "GitHub": "https://github.com/Xrajx2/heritage-hotel-sdk",
+    "npm": "https://www.npmjs.com/package/@xrajx2/heritage-hotel-sdk"
+  },
+  "projectDocuments": [
+    "docs/DESIGN.md",
+    "docs/VERSIONING.md",
+    "docs/SECRETS.md",
+    "docs/MONITORING.md",
+    "docs/ROLLBACK.md",
+    "docs/RETROSPECTIVE.md",
+    "CHANGELOG.md"
+  ]
+}
