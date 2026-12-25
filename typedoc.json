@@ -8,6 +8,7 @@
   "excludePrivate": true,
   "excludeInternal": true,
   "sort": ["source-order"],
+  "highlightLanguages": ["ts", "tsx", "js", "bash", "json", "yaml", "markdown", "text"],
   "navigationLinks": {
     "GitHub": "https://github.com/Xrajx2/heritage-hotel-sdk",
     "npm": "https://www.npmjs.com/package/@xrajx2/heritage-hotel-sdk"
