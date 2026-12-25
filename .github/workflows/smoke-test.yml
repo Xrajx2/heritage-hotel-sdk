@@ -30,8 +30,10 @@ jobs:
 
       - name: Install published package in clean temp directory & run smoke test
         id: smoke
+        env:
+          PACKAGE_VERSION: ${{ inputs.package_version || 'latest' }}
         run: |
-          VERSION="${{ github.event.inputs.package_version || 'latest' }}"
+          VERSION="${PACKAGE_VERSION}"
           WORK_DIR="$(mktemp -d)"
           echo "Testing @xrajx2/heritage-hotel-sdk@${VERSION} in ${WORK_DIR}"
           cd "$WORK_DIR"

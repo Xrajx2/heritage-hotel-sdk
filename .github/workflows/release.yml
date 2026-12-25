@@ -44,24 +44,14 @@ jobs:
             exit 1
           fi
 
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        run: node scripts/extract-release-notes.mjs "${GITHUB_REF_NAME}"
+
       - name: Publish to npm with provenance
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Extract release notes from CHANGELOG.md
-        id: notes
-        run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          node -e "
-            const fs = require('fs');
-            const md = fs.readFileSync('CHANGELOG.md', 'utf8');
-            const v = '${TAG_VERSION}'.replace(/[.*+?^$\{\}()|[\]\\\\]/g, '\\\\$&');
-            const re = new RegExp('## \\\\[' + v + '\\\\][^\\n]*\\n([\\s\\S]*?)(?=\\n## \\[|$)');
-            const match = md.match(re);
-            const body = match ? match[1].trim() : 'Release ${GITHUB_REF_NAME}';
-            fs.writeFileSync('release-notes.md', body + '\n');
-          "
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
