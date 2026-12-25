@@ -132,13 +132,24 @@ npx tsx examples/04-india-formatting.ts
 - **Capstone Retrospective:** [docs/RETROSPECTIVE.md](./docs/RETROSPECTIVE.md)
 - **Changelog:** [CHANGELOG.md](./CHANGELOG.md)
 
+## Releasing
+
+Releases are published automatically by pushing a `vX.Y.Z` tag (see [docs/SECRETS.md](./docs/SECRETS.md) for the one-time `NPM_TOKEN` setup and [docs/VERSIONING.md](./docs/VERSIONING.md) for semver rules):
+
+1. Update `CHANGELOG.md` (or run `npm run changeset` and `npm run version-packages`).
+2. Bump `version` in `package.json` to match the changelog heading.
+3. Run `npm run release:check` and commit the changes to `main`.
+4. Tag and push: `git tag vX.Y.Z && git push origin main --tags`.
+5. Watch the **Release & Publish** workflow in GitHub Actions.
+6. Verify the package on npm (`npm view @xrajx2/heritage-hotel-sdk version`) and run the **Published Package Smoke Test** workflow.
+
 ## Assumptions
 
 - No live backend API exists yet, so endpoints, GST slabs (12% / 18%), and sample heritage hotel properties (Udaipur, Jaipur, Jodhpur, Mysore, Kochi) are modeled in `openapi/hotel-api.yaml` and served by a zero-dependency local mock server (`mock/server.mjs`).
 - Authentication uses an `X-API-Key` header; local mock requests default to `MOCK_API_KEY=mock-dev-key-placeholder`.
 - All wire monetary values are integer paise (`1 INR = 100 paise`); GST splits evenly into CGST and SGST (intra-state booking assumption) with any odd 1 paisa assigned to SGST.
 - Date-only fields (`checkIn`, `checkOut`) represent local property calendar dates in `YYYY-MM-DD` (SDK accepts `DD/MM/YYYY` too) and are never shifted across timezones.
-- The `@xrajx2/heritage-hotel-sdk` package is prepared for npm publishing via GitHub Actions on tag `v0.1.0` with provenance; tagging is held until `NPM_TOKEN` is configured in GitHub repository secrets.
+- Releases are published by pushing a `vX.Y.Z` tag; see [docs/SECRETS.md](./docs/SECRETS.md) for the one-time `NPM_TOKEN` setup.
 
 ## License
 

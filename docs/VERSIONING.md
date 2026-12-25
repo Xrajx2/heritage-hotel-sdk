@@ -20,19 +20,26 @@ Initial release: **`0.1.0`**. While on `0.x.y`, breaking changes bump the **mino
 
 ## Release Workflow
 
+Releases are published by pushing a `vX.Y.Z` tag; see [SECRETS.md](./SECRETS.md) for the one-time `NPM_TOKEN` setup.
+
 ```bash
-# 1. Record the change intent
+# 1. Record the change intent (updates CHANGELOG.md & version in step 2)
 npm run changeset
 
 # 2. Bump package.json version and update CHANGELOG.md
 npm run version-packages
 
-# 3. Run full verification suite
+# 3. Run full verification suite (includes changelog notes extraction check)
 npm run release:check
 
-# 4. Commit, tag, and push (triggers publish.yml)
+# 4. Commit, tag, and push (triggers .github/workflows/release.yml)
 git add .
 git commit -m "chore(release): vX.Y.Z"
 git tag vX.Y.Z
 git push origin main --tags
 ```
+
+After pushing the tag:
+
+5. Watch **Actions → Release & Publish** until npm publish (with provenance) and GitHub Release creation succeed.
+6. Verify on npm (`npm view @xrajx2/heritage-hotel-sdk version dist-tags`) and trigger **Actions → Published Package Smoke Test**.
