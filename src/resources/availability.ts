@@ -8,6 +8,7 @@ import type { HttpClient } from '../utils/http';
  * Operations for searching live room availability across date ranges.
  */
 export class AvailabilityResource {
+  /** @internal */
   constructor(
     private readonly http: HttpClient,
     private readonly locale: SupportedLocale = 'en',

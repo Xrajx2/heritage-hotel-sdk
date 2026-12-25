@@ -7,6 +7,7 @@ import { paginate } from '../utils/pagination';
  * Operations for inspecting rooms and room types belonging to a heritage property.
  */
 export class RoomsResource {
+  /** @internal */
   constructor(private readonly http: HttpClient) {}
 
   /**

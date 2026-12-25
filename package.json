@@ -51,10 +51,18 @@
   },
   "files": [
     "dist",
+    "locale",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
+  "typesVersions": {
+    "*": {
+      "locale": [
+        "./dist/locale/index.d.ts"
+      ]
+    }
+  },
   "sideEffects": false,
   "engines": {
     "node": ">=20.0.0"

@@ -15,6 +15,7 @@ import { paginate } from '../utils/pagination';
  * Operations for creating, retrieving, modifying, and cancelling reservations.
  */
 export class BookingsResource {
+  /** @internal */
   constructor(
     private readonly http: HttpClient,
     private readonly locale: SupportedLocale = 'en',

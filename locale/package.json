@@ -1,0 +1,8 @@
+{
+  "name": "@xrajx2/heritage-hotel-sdk/locale",
+  "private": true,
+  "type": "module",
+  "main": "../dist/locale/index.cjs",
+  "module": "../dist/locale/index.js",
+  "types": "../dist/locale/index.d.ts"
+}

@@ -7,6 +7,7 @@ import { paginate } from '../utils/pagination';
  * Operations for reading and creating guest profiles.
  */
 export class GuestsResource {
+  /** @internal */
   constructor(private readonly http: HttpClient) {}
 
   /**

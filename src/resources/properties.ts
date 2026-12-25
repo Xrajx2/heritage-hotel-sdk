@@ -7,6 +7,7 @@ import { paginate } from '../utils/pagination';
  * Operations for browsing heritage hotel properties.
  */
 export class PropertiesResource {
+  /** @internal */
   constructor(private readonly http: HttpClient) {}
 
   /**

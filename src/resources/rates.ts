@@ -8,6 +8,7 @@ import type { HttpClient } from '../utils/http';
  * Operations for querying rate plans and calculating GST-inclusive quotes.
  */
 export class RatesResource {
+  /** @internal */
   constructor(
     private readonly http: HttpClient,
     private readonly locale: SupportedLocale = 'en',

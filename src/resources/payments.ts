@@ -8,6 +8,7 @@ import type { HttpClient } from '../utils/http';
  * Operations for retrieving aggregated payment and GST revenue summaries.
  */
 export class PaymentsResource {
+  /** @internal */
   constructor(
     private readonly http: HttpClient,
     private readonly locale: SupportedLocale = 'en',
