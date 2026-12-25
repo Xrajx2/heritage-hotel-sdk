@@ -256,6 +256,31 @@ export class HttpClient {
         }),
       );
 
+      if (options?.signal?.aborted) {
+        const sdkError = new NetworkError({
+          code: 'ABORTED',
+          requestId: clientRequestId,
+          message: t('error.aborted', undefined, this.locale),
+          cause: options.signal.reason,
+          secrets: [this.apiKey],
+        });
+        this.safeEmit(() =>
+          this.hooks?.onError?.({
+            requestId: sdkError.requestId,
+            method,
+            path,
+            errorName: sdkError.name,
+            errorCode: sdkError.code,
+            message: redactString(sdkError.message, [this.apiKey]),
+            durationMs: Date.now() - startedAt,
+            attempt,
+            timestamp: new Date().toISOString(),
+          }),
+        );
+        cleanup();
+        throw sdkError;
+      }
+
       try {
         const response = await this.fetchImpl(url, {
           method,
