@@ -80,6 +80,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "mock": "node mock/server.mjs",
+    "demo": "node scripts/run-demo.mjs",
     "docs": "typedoc",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run build",
     "pack:check": "npm pack --dry-run",

@@ -1,115 +1,120 @@
 # 5-Minute Demo Script — `@xrajx2/heritage-hotel-sdk`
 
+**Presenter:** Khemrajsinh Raj  
 **Total Duration:** 5 minutes (00:00 → 05:00)  
-**Prep before recording:**
+**Published package:** `@xrajx2/heritage-hotel-sdk@0.1.0` (`https://www.npmjs.com/package/@xrajx2/heritage-hotel-sdk`)
 
-- Open two terminals inside `heritage-hotel-sdk/`.
-- Start the mock server in **Terminal 1**: `npm run mock`
-- Open the repo in VS Code (for autocomplete), plus browser tabs for:
-  1. GitHub repo Actions tab (`https://github.com/Xrajx2/heritage-hotel-sdk/actions`)
-  2. Live TypeDoc site (`https://xrajx2.github.io/heritage-hotel-sdk/`)
-  3. `docs/ROLLBACK.md`
+## Prep Before Recording
 
----
-
-## 00:00 – 00:30 | Problem & SDK Intro (30 s)
-
-**Say:**
-
-> "Hi, I'm [EDIT: your name]. For my Stage 4 capstone I built and productionised `@xrajx2/heritage-hotel-sdk` — a strictly typed, zero-dependency TypeScript SDK for a heritage hotel group's API in India. Every amount is integer paise on the wire, timestamps are ISO 8601 UTC, and India-locale formatting (`₹`, lakh/crore, IST `DD/MM/YYYY`) is built in by default."
-
-**Show:** Repository overview in VS Code (`openapi/hotel-api.yaml`, `src/`, `mock/`, `docs/`).
+1. Open one terminal in `heritage-hotel-sdk/` (for the automated live demo via `npm run demo`).
+2. Keep a browser window open with these tabs:
+   - npm package: `https://www.npmjs.com/package/@xrajx2/heritage-hotel-sdk`
+   - GitHub Actions: `https://github.com/Xrajx2/heritage-hotel-sdk/actions`
+   - Live TypeDoc site: `https://xrajx2.github.io/heritage-hotel-sdk/`
+   - GitHub Release `v0.1.0`: `https://github.com/Xrajx2/heritage-hotel-sdk/releases/tag/v0.1.0`
+   - `docs/ROLLBACK.md` in GitHub or VS Code
 
 ---
 
-## 00:30 – 01:05 | Install & Dual ESM/CJS Package Check (35 s)
+## Option A: One-Terminal Live Demo (Recommended)
 
-**Run (Terminal 2):**
+From the repo root, run:
 
-```bash
-# Once v0.1.0 is published to npm:
+```powershell
+npm run demo
+```
+
+`scripts/run-demo.mjs` automatically installs the **published** `@xrajx2/heritage-hotel-sdk@0.1.0` package from npm into a clean temporary folder, starts the local mock server, and pauses between sections (press **Enter** to advance). Pass `--no-pause` to run straight through.
+
+## Option B: Manual Clean-Folder Install
+
+To show a clean consumer install explicitly on camera:
+
+```powershell
+mkdir demo-heritage-sdk; cd demo-heritage-sdk
+npm init -y
 npm install @xrajx2/heritage-hotel-sdk
-
-# Pre-publish clean-room demo using packed tarball:
-npm run pack:check
+npm view @xrajx2/heritage-hotel-sdk version
 ```
 
-**Say:**
-
-> "It ships dual ESM and CJS builds with bundled `.d.ts` and `.d.cts` declarations, targeting Node 20+, with a strict `files` whitelist and `exports` map for both the main client and the tree-shakeable `/locale` entry point."
-
 ---
 
-## 01:05 – 01:55 | Typed Experience & Autocomplete (50 s)
+## Minute-by-Minute Script
 
-**Show:** Open `examples/01-search-availability.ts` in VS Code and type `client.` to demonstrate autocomplete for `properties`, `rooms`, `availability`, `rates`, `bookings`, `guests`, `payments`, and `locale`.
+### 00:00 – 00:35 | Problem & Overview (35 s)
 
-**Run:**
-
-```bash
-npx tsx examples/01-search-availability.ts
-```
+**Show:** Browser tab — npm package page (`https://www.npmjs.com/package/@xrajx2/heritage-hotel-sdk`), then brief glance at `openapi/hotel-api.yaml` and `src/` in VS Code.
 
 **Say:**
 
-> "Every resource method, request payload, and response type is fully typed with JSDoc. Notice we passed `30/12/2026` in DD/MM/YYYY format — the SDK normalizes date-only stay inputs safely without midnight timezone shift."
+> "Hi, I'm Khemrajsinh Raj. For my Stage 4 capstone I built and published `@xrajx2/heritage-hotel-sdk` — a zero-dependency TypeScript SDK for a heritage hotel group's API in India. Every monetary value is integer paise on the wire, timestamps are ISO 8601 UTC, and India-locale formatting (`₹`, lakh/crore, IST `DD/MM/YYYY`) is built in."
 
 ---
 
-## 01:55 – 02:45 | India-Locale Formatting (50 s)
+### 00:35 – 01:15 | Install Published Package & Start Demo (40 s)
 
-**Run:**
-
-```bash
-npx tsx examples/04-india-formatting.ts
-```
+**Run:** `npm run demo` (press Enter after Section 1 prints).
 
 **Say:**
 
-> "Our core constraint is India-locale correctness: `formatINR(123456750)` gives `₹12,34,567.50` with 3-2-2 lakh/crore grouping; `formatINRCompact` supports English, Hindi (`लाख`), and Gujarati (`લાખ`/`કરોડ`). GST splits cleanly into CGST + SGST integer paise with zero float drift. And `2026-12-31T18:30:00.000Z` renders cleanly as `01/01/2027 00:00` IST."
+> "Here I'm running the demo runner, which installs the published `@xrajx2/heritage-hotel-sdk` package from npm into a clean temporary directory — just like an external consumer — starts our zero-dependency mock API server, and verifies the dual ESM/CJS package is live."
 
 ---
 
-## 02:45 – 03:40 | Errors, Retries & Idempotent Booking (55 s)
+### 01:15 – 02:00 | Availability Search (45 s)
 
-**Run:**
-
-```bash
-npx tsx examples/03-handle-errors.ts
-npx tsx examples/02-create-booking.ts
-```
+**Show:** Section 2 output in terminal.
 
 **Say:**
 
-> "In example 3, the mock server injects a transient `429` error. The SDK's retry engine catches it, applies exponential backoff with jitter, fires the PII-safe `onRetry` hook, and succeeds. Missing resources throw typed `NotFoundError` with the server `requestId`. In example 2, sending the booking twice with the same `Idempotency-Key` returns the exact same booking ID — preventing double charges."
+> "First, we search room availability for Lake Pichola Royal Palace in Udaipur using `DD/MM/YYYY` stay dates (`30/12/2026` to `02/01/2027`). Date-only stay inputs avoid midnight timezone shift, and the SDK returns typed room results with nightly rates and totals formatted in INR paise and compact lakh/crore."
 
 ---
 
-## 03:40 – 04:15 | CI Pipeline & Coverage (35 s)
+### 02:00 – 02:45 | Idempotent Booking & GST Breakdown (45 s)
 
-**Show:** Browser tab — GitHub Actions (`CI` workflow green on Node 20 & 22 + `gitleaks` secret scan).  
-_(Optional local proof)_:
-
-```bash
-npm run test:coverage
-```
+**Show:** Section 3 output in terminal.
 
 **Say:**
 
-> "Every push and PR runs ESLint, Prettier, strict TypeScript typechecking, Vitest unit + integration tests against the live mock server (42 tests, 95% statement coverage), dual build, package check, and `gitleaks` secret scanning. Tagging `v0.1.0` automatically publishes to npm with provenance and creates a GitHub Release."
+> "Next, we create a guest and submit a booking twice using the same `Idempotency-Key`. Both calls return the exact same booking ID, preventing duplicate charges. Notice the subtotal, CGST/SGST split in integer paise, and the IST creation timestamp."
 
 ---
 
-## 04:15 – 04:40 | Generated Docs Site (25 s)
+### 02:45 – 03:30 | India-Locale Formatting (45 s)
 
-**Show:** Browser tab — `https://xrajx2.github.io/heritage-hotel-sdk/` (deployed via GitHub Actions Pages workflow). Click into `HotelClient` and the `locale` module to show JSDoc and linked architecture docs.
-
----
-
-## 04:40 – 05:00 | Monitoring & Rollback Plan (20 s)
-
-**Show:** `.github/workflows/smoke-test.yml` and `docs/ROLLBACK.md`.
+**Show:** Section 4 output in terminal.
 
 **Say:**
 
-> "After release, a daily GitHub Actions smoke test installs the published package from npm into a clean directory, tests both ESM and CJS against the mock server, and auto-opens a GitHub Issue on failure. If a bad release ever ships, our rollback runbook moves the `latest` dist-tag back to the last good version, deprecates the bad one, and ships a patched release. Thank you!"
+> "This section highlights the standalone `/locale` entry point: `formatINR` uses 3-2-2 lakh/crore grouping, `formatINRCompact` supports English, Hindi, and Gujarati, `calculateGST` and `allocatePaise` avoid floating-point drift, and `2026-12-31T18:30:00.000Z` converts accurately to `01/01/2027 00:00` IST."
+
+---
+
+### 03:30 – 04:05 | Errors, Retries & PII-Safe Hooks (35 s)
+
+**Show:** Section 5 output in terminal.
+
+**Say:**
+
+> "When the mock server injects a transient `429`, the SDK applies exponential backoff with jitter, emits a PII-safe `onRetry` hook, and succeeds. When we request a missing property, it throws a typed `NotFoundError` with the server `requestId` and triggers `onError` — without leaking API keys."
+
+---
+
+### 04:05 – 04:35 | CI Pipeline, Release & Live Docs (30 s)
+
+**Show:** Browser tabs — GitHub Actions (green CI on Node 20 & 22 + `gitleaks`, Release & Publish `v0.1.0` with provenance), then `https://xrajx2.github.io/heritage-hotel-sdk/`.
+
+**Say:**
+
+> "On every push, CI runs lint, formatting, typecheck, 44 tests across 11 files at 95.09% statement coverage, build, tarball check, release-notes extraction guard, and `gitleaks`. Pushing `v0.1.0` published to npm with Sigstore provenance and created the GitHub Release, while Pages deploys our TypeDoc site automatically."
+
+---
+
+### 04:35 – 05:00 | Monitoring, Smoke Test & Rollback (25 s)
+
+**Show:** GitHub Actions **Published Package Smoke Test** run (`https://github.com/Xrajx2/heritage-hotel-sdk/actions/runs/51745288808`) and `docs/ROLLBACK.md`.
+
+**Say:**
+
+> "A scheduled smoke test installs `@xrajx2/heritage-hotel-sdk` from npm in a clean directory, checks ESM, CJS, and live mock requests, and opens an issue on failure — it actually caught npm's short processing delay on first publish before passing on rerun. If a bad version ever ships, `docs/ROLLBACK.md` documents shifting the `latest` dist-tag back, deprecating the bad version, and shipping a patch. Thank you!"
